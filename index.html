@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en" data-tool-slug="no-coal-goal" data-theme-default="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#173954">
+  <meta name="description" content="No-Coal Goal by Buildiful® — a free arcade game of sorting gifts and coal.">
+  <title>No-Coal Goal by Buildiful®</title>
+  <link rel="icon" href="./assets/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="./assets/favicon-16x16.png">
+  <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
+  <script src="./js/theme.js"></script>
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="./js/buildiful-analytics.js"
+    data-measurement-id="G-TG14RBXLTF"
+    data-tool-name="No-Coal Goal"
+    data-privacy-url="./privacy.html"
+    data-events="game_start,game_over"></script>
+  <link rel="stylesheet" href="./game.css">
+  <script defer src="./js/game-engine.js"></script>
+  <script defer src="./js/fireplace.js"></script>
+  <script defer src="./js/game.js"></script>
+</head>
+<body>
+  <div class="page">
+    <header class="header">
+      <div class="header-inner">
+        <a class="brand" href="https://buildiful.com/" aria-label="Buildiful® website">
+          <img src="./assets/buildiful-logo-white.png" alt="Buildiful®" width="2048" height="636">
+        </a>
+        <span class="divider" aria-hidden="true"></span>
+        <a class="tool-name" href="https://buildiful.github.io/no-coal-goal/" aria-current="page">No-Coal Goal</a>
+        <div class="header-actions">
+          <button class="theme-toggle sound-toggle" id="sound" type="button" aria-pressed="true" aria-label="Sound on. Mute sound." title="Mute sound">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/></svg>
+          </button>
+          <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark mode" hidden></button>
+        </div>
+      </div>
+    </header>
+    <main class="main">
+      <section class="game" aria-label="No-Coal Goal game">
+        <div class="utility" role="group" aria-label="Game controls">
+          <button type="button" id="pause" class="secondary" disabled>Pause</button>
+          <button type="button" id="restart" class="secondary" disabled>Restart</button>
+        </div>
+        <div class="hud">
+          <div class="metric"><span>Score</span><strong id="score">0</strong></div>
+          <div class="metric"><span>Best</span><strong id="best">0</strong></div>
+          <div class="health-points"><span>Health Points</span><div id="hpIcons" class="health-point-icons" aria-label="5 health points remaining" role="img"></div></div>
+        </div>
+        <div class="game-view" id="gameView">
+          <canvas id="fireplace" aria-label="Illustrated fireplace with a falling queue of coal and presents. Sort the lowest falling object toward the matching pile."></canvas>
+          <div class="game-overlay" id="overlay">
+            <div class="overlay-card">
+              <div class="overlay-art" aria-hidden="true"><span class="coal-art"></span><span class="gift-art"></span></div>
+              <h1 id="overlayTitle">Ready to sort?</h1>
+              <p id="overlayText">Keep the presents. Separate the coal.</p>
+              <button type="button" id="play" class="primary">Play</button>
+            </div>
+          </div>
+          <div class="feedback" id="feedback" aria-hidden="true"></div>
+        </div>
+        <div class="sort-controls" aria-label="Sorting controls">
+          <button type="button" class="sort-button coal-button" id="left" aria-label="Sort coal left" disabled><span class="arrow" aria-hidden="true">←</span><span>Coal</span></button>
+          <button type="button" class="sort-button gift-button" id="right" aria-label="Sort presents right" disabled><span>Presents</span><span class="arrow" aria-hidden="true">→</span></button>
+        </div>
+
+        <details class="help">
+          <summary>How to play</summary>
+          <p>Sort the lowest falling item with the left arrow for coal or the right arrow for presents. Use the arrow keys or the buttons below the fireplace. Each correctly sorted item earns one point.</p>
+          <p>You start with five Health Points (HP). Sorting an item incorrectly or letting it reach the bottom unsorted costs one HP. The game ends when you reach zero HP. Items fall faster and arrive more frequently as you play.</p>
+          <p>Press Space to pause or resume; use Restart to begin again.</p>
+        </details>
+        <div id="status" class="sr-only" role="status" aria-live="polite"></div>
+      </section>
+    </main>
+    <footer class="footer">
+      <div class="footer-inner">
+        <span>Built by <a href="https://buildiful.com/">Buildiful®</a></span>
+        <nav class="footer-links" aria-label="Footer">
+          <a href="https://buildiful.github.io/">Buildiful® 365</a>
+          <a href="./privacy.html">Privacy</a>
+          <span>v1.0.0</span>
+        </nav>
+      </div>
+    </footer>
+  </div>
+  <div id="analyticsConsentRoot"></div>
+</body>
+</html>
