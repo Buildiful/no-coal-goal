@@ -60,3 +60,9 @@
 }
 @media (max-height:600px) and (min-width:451px) { .game-view { height:300px; } }
 @media (prefers-reduced-motion:reduce) { .sort-button { transform:none !important; } }
+
+/* Buildiful® World — separate from the sorting controls. */
+.world-bar { display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; }
+.world-link { display:inline-flex; align-items:center; justify-content:center; min-height:48px; padding:8px 18px; border:1.5px solid var(--shell-line); border-radius:12px; background:var(--shell-surface); color:var(--shell-ink); font-weight:750; text-decoration:none; }
+.world-link:hover { border-color:var(--shell-accent); }
+#world-status { color:var(--shell-muted); font-size:14px; }

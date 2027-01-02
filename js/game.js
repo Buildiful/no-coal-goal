@@ -6,6 +6,49 @@ const keys={best:'buildiful.no-coal-goal.best',sound:'buildiful.no-coal-goal.sou
 function load(key,fallback){try{return localStorage.getItem(key)??fallback;}catch{return fallback;}}
 function save(key,value){try{localStorage.setItem(key,String(value));}catch{}}
 let best=Math.max(0,Math.floor(Number(load(keys.best,0))||0));if(!Number.isSafeInteger(best))best=0;
+// The standalone best remains independent of a replaced World. Imported
+// compatible records can improve the on-screen best, but only actual
+// gameplay or the one-time legacy migration writes scores to World.
+const worldStatus=$('world-status');
+let worldAdapter,worldBest=null;
+try{worldAdapter=window.NoCoalGoalWorld?.createAdapter(window.BuildifulWorld,localStorage,window.navigator?.locks);}catch{}
+function syncWorldBest(){
+  const local=Number(load(keys.best,0));
+  if(Number.isSafeInteger(local)&&local>=0)best=Math.max(best,local);
+  try{worldBest=worldAdapter?.getBest()??null;}catch{worldBest=null;}
+  if(worldBest!==null&&worldBest>best){best=worldBest;save(keys.best,best);}
+  $('best').textContent=best;
+  if(game.state==='over')$('overlayText').textContent='Score: '+game.score+'  ·  Best: '+best;
+}
+let worldSaveId=0,pendingWorldSave=Promise.resolve();
+function worldSave(method,...args){
+  const id=++worldSaveId;
+  if(!worldAdapter){worldStatus.textContent='World save unavailable';return;}
+  worldStatus.textContent='Saving…';
+  pendingWorldSave=worldAdapter[method](...args).then(()=>{
+    syncWorldBest();
+    if(id===worldSaveId)worldStatus.textContent='Saved to your World';
+  }).catch(()=>{if(id===worldSaveId)worldStatus.textContent='World save failed';});
+}
+if(worldAdapter){
+  pendingWorldSave=worldAdapter.migrateLegacy().then(migrated=>{
+    syncWorldBest();
+    if(migrated!==null&&worldSaveId===0)worldStatus.textContent='Saved to your World';
+  }).catch(()=>{if(worldSaveId===0)worldStatus.textContent='World save unavailable';});
+}else worldStatus.textContent='World save unavailable';
+window.addEventListener('storage',event=>{
+  if(event.key===window.BuildifulWorld?.KEY||event.key===keys.best||event.key===null){
+    syncWorldBest();
+    if(event.key!==keys.best)worldStatus.textContent='';
+  }
+});
+window.addEventListener('pageshow',syncWorldBest);
+$('world-link').addEventListener('click',event=>{
+  if(event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+  event.preventDefault();
+  const destination=event.currentTarget.href;
+  pendingWorldSave.then(()=>window.location.assign(destination));
+});
 let soundEnabled=load(keys.sound,'on')!=='off';
 const sounds={gift:'gift',coal:'coal',mistake:'mistake',over:'game-over'};
 const players={};
@@ -60,14 +103,19 @@ function showFeedback(text,bad){
 function processEvents(){
   for(const ev of game.drain()){
     view.event(ev);
-    if(ev.kind==='correct'){sound(ev.side);showFeedback('+1',false);}
+    if(ev.kind==='correct'){
+      sound(ev.side);showFeedback('+1',false);
+      // Each new World high score is a meaningful checkpoint, even if the
+      // player later restarts. No writes are made on animation frames.
+      if(worldBest===null||game.score>worldBest)worldSave('checkpoint',game.score);
+    }
     if(ev.kind==='mistake'){
       if(game.state!=='over')sound('mistake');const message=ev.reason==='miss'?'Missed!':'Wrong side!';
       showFeedback(message+' · −1 HP',true);$('status').textContent=message+' '+healthPointsLabel()+'.';
     }
     if(ev.kind==='over'){
       // The final mistake uses the distinct game-over cue.
-      sound('over');window.BuildifulAnalytics?.track('game_over');
+      sound('over');window.BuildifulAnalytics?.track('game_over');worldSave('complete',ev.score);
     }
   }
   refresh();dirty=true;
@@ -76,7 +124,7 @@ function start(){
   view.reset();game.start();previous=performance.now();
   $('feedback').className='feedback';feedbackUntil=0;flashUntil=0;$('gameView').classList.remove('flash');
   lastScore=-1;lastHealthPoints=-1;lastState='';processEvents();
-  window.BuildifulAnalytics?.track('game_start');$('left').focus({preventScroll:true});
+  window.BuildifulAnalytics?.track('game_start');worldSave('start');$('left').focus({preventScroll:true});
 }
 function pause(){
   if(game.pause()){previous=performance.now();refresh();dirty=true;}
